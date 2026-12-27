@@ -263,7 +263,7 @@ h1,h2,h3,.dept h2,.cardsSec h2,.pack h2,.insc h2,.hero h1,.sheet h3{text-transfo
 <script>
 const IMG=n=>(window.__IMG&&window.__IMG[n])||(String(n).startsWith('data:')?n:'assets-v4/'+n+'.jpg');
 const DEF={
-logo:'RITMA',adminPass:'admin123',logoImg:'',heroTit:'A dança é <em>para todos.</em>',cta1:'Inscrever-me',cta2:'Ver aulas',
+logo:'RITMA',adminPass:'admin123',logoImg:'',heroKicker:'Escola de dança',heroTit:'A dança é <em>para todos.</em>',cta1:'Inscrever-me',cta1Link:'#inscricao',cta2:'Ver aulas',cta2Link:'#aulas',categorias:['Crianças','Jovens','Adultos','Comunidade','Online'],cidade:'Moçambique',horario:'Seg–Sáb · 07:00–20:00',clientes:[],espTit:'Próximos espetáculos',progTit:'Programas',aulasSecTit:'Escolhe a tua aula',galTit:'Em movimento',packTit:'Preços claros',inscTit:'Entra em cena',
 hero:['hero-1','hero-2','hero-3'],
 histEyebrow:'Legado em movimento',histTxt:'Do primeiro palco aos alunos de hoje: a RITMA partilha a cultura e a alegria da dança através de espetáculos, formação, aulas e programas para a comunidade.',histImg:'manif',histBtn:'A nossa história',
 palcoEyebrow:'Palco',palcoImg:'palco-1',palcoBtn:'Próximos espetáculos',
@@ -310,7 +310,8 @@ const MIGP={'forma-1':'prog-1','gal-4':'prog-2','forma-2':'prog-3','gal-7':'prog
 if(D.repTabs&&D.repTabs[1]&&D.repTabs[1].img==='gal-6')D.repTabs[1].img='rep-alunos';
 if(D.apoioImg==='gal-8')D.apoioImg='apoio-1';if(D.aulasImg==='aula-contemp')D.aulasImg='aulas-dept';
 D.galeria=(D.galeria||DEF.galeria).map(g=>g==='gal-5'?'gal-9':g);if(!D.videos||!D.videos.length)D.videos=DEF.videos;
-const save=()=>localStorage.setItem('ritma4',JSON.stringify(D));
+if(!D.categorias||!D.categorias.length)D.categorias=structuredClone(DEF.categorias);if(!D.clientes)D.clientes=[];D.aulas.forEach(a=>{if(a.cat===undefined)a.cat=''});D.programas.forEach(p=>{if(p.cat===undefined)p.cat=''});
+const save=()=>{try{localStorage.setItem('ritma4',JSON.stringify(D));return true}catch(e){alert('Não consegui guardar neste aparelho: ficheiro demasiado grande. Usa imagens/vídeos mais leves.');return false}};
 const mt=v=>String(Number(v||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' MT';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let selPacote=1,slide=0,slideTimer,repTab=0,repTit=0;
@@ -338,9 +339,9 @@ document.getElementById('site').innerHTML=`
  ${D.hero.map((h,i)=>`<div class="slide${i==slide?' on':''}"><img src="${IMG(h)}" alt="Bailarina em palco"></div>`).join('')}
  <div class="scrim"></div>
  <div class="heroInner">
-  <p class="heroKicker">Escola de dança</p>
+  <p class="heroKicker">${esc(D.heroKicker)}</p>
   <h1>${D.heroTit}</h1>
-  <div class="ctas"><a class="btn white" href="#inscricao">${esc(D.cta1)}</a><a class="heroLink" href="#aulas">${esc(D.cta2)} →</a></div>
+  <div class="ctas"><a class="btn white" href="${esc(D.cta1Link||'#inscricao')}">${esc(D.cta1)}</a><a class="heroLink" href="${esc(D.cta2Link||'#aulas')}">${esc(D.cta2)} →</a></div>
   <div class="dots">${D.hero.map((h,i)=>`<button class="${i==slide?'on':''}" onclick="goSlide(${i})" aria-label="Foto ${i+1} do hero"></button>`).join('')}</div>
  </div>
  <div class="progress"><i id="prog" class="run"></i></div>
@@ -363,7 +364,7 @@ document.getElementById('site').innerHTML=`
  </div>
 </section>
 <section class="cardsSec" id="espetaculos">
- <div class="head"><p class="eyebrow rv">Calendário</p><h2 class="rv">Próximos espetáculos</h2></div>
+ <div class="head"><p class="eyebrow rv">Calendário</p><h2 class="rv">${esc(D.espTit)}</h2></div>
  <div class="rail auto">${D.espetaculos.map((s,i)=>`
   <article class="card">
    <figure onclick="openShow(${i})"><img src="${IMG(s.img)}" alt="${esc(s.nome)}">
@@ -401,27 +402,27 @@ ${dept('aulas-dept',false,D.aulasEyebrow,D.aulasTit,D.aulasTxt,D.aulasImg,D.aula
  </div>
 </section>
 <section class="cardsSec" id="programas">
- <div class="head"><p class="eyebrow rv">Comunidade</p><h2 class="rv">Programas</h2></div>
+ <div class="head"><p class="eyebrow rv">Comunidade</p><h2 class="rv">${esc(D.progTit)}</h2></div>
  <div class="rail auto">${D.programas.map((p,i)=>`
   <article class="card">
    <figure style="height:330px" onclick="openProg(${i})"><img src="${IMG(p.img)}" alt="${esc(p.nome)}"></figure>
    <h3 style="margin-top:16px" onclick="openProg(${i})">${esc(p.nome)}</h3>
-   <div class="pills"><span class="pill red">${esc(p.tag)}</span></div>
+   <div class="pills"><span class="pill red">${esc(p.tag)}</span>${p.cat?`<span class="pill">${esc(p.cat)}</span>`:''}</div>
   </article>`).join('')}</div>
 </section>
 <section class="cardsSec" id="aulas">
- <div class="head"><p class="eyebrow rv">Aulas abertas</p><h2 class="rv">Escolhe a tua aula</h2></div>
+ <div class="head"><p class="eyebrow rv">Aulas abertas</p><h2 class="rv">${esc(D.aulasSecTit)}</h2></div>
  <div class="rail auto">${D.aulas.map((a,i)=>`
   <article class="card">
    <figure style="height:360px" onclick="openAula(${i})"><img src="${IMG(a.img)}" alt="${esc(a.nome)}"></figure>
    <h3 style="margin-top:16px" onclick="openAula(${i})">${esc(a.nome)}</h3>
-   <p class="meta">${esc(a.horario)}<br>${esc(a.nivel)}</p>
+   <p class="meta">${esc(a.horario)}<br>${esc(a.nivel)}${a.cat?' · '+esc(a.cat):''}</p>
    <p class="price">${mt(a.preco)}<small style="font-size:14px;color:#fff"> /mês</small></p>
    <div class="rowBtns" style="margin-top:14px"><button class="btn red" onclick="pickAula(${i})">Inscrever-me</button></div>
   </article>`).join('')}</div>
 </section>
 <section class="cardsSec" id="galeria">
- <div class="head"><p class="eyebrow rv">Momentos</p><h2 class="rv">Em movimento</h2></div>
+ <div class="head"><p class="eyebrow rv">Momentos</p><h2 class="rv">${esc(D.galTit)}</h2></div>
  <div class="rail auto" id="vidRail">${D.videos.map(v=>`
   <article class="card" style="flex-basis:72%"><figure style="height:350px"><video class="mvVid" data-v="${esc(v)}" muted loop playsinline preload="none" style="width:100%;height:100%;object-fit:contain;background:#000;display:block"></video></figure></article>`).join('')}</div>
  <div class="rail auto">${D.galeria.map(g=>`
@@ -429,14 +430,14 @@ ${dept('aulas-dept',false,D.aulasEyebrow,D.aulasTit,D.aulasTxt,D.aulasImg,D.aula
 </section>
 <section class="pack" id="pacotes">
  <figure class="secImg rv"><img src="${IMG(D.packImg||'extra-1')}" alt="Bailarina em salto"></figure>
- <p class="eyebrow rv">Pacotes</p><h2 class="rv">Preços claros</h2>
+ <p class="eyebrow rv">Pacotes</p><h2 class="rv">${esc(D.packTit)}</h2>
  <p class="rv packNote">Toca num pacote para o escolheres. Taxa única: <b>${mt(D.taxa)}</b>.</p>
  <div class="packList">${D.pacotes.map((p,i)=>`<div class="packCard rv${i==selPacote?' sel':''}" onclick="pickPacote(${i})">
   <div class="packTop"><h3>${esc(p.nome)}</h3><p class="pp">${mt(p.preco)}<small> ${esc(p.per||'/mês')}</small></p></div><p class="packDesc">${esc(p.desc)}</p></div>`).join('')}</div>
 </section>
 <section class="insc" id="inscricao">
  <figure class="secImg rv"><img src="${IMG(D.inscImg||'extra-2')}" alt="Bailarino em salto"></figure>
- <p class="eyebrow rv">Inscrição</p><h2 class="rv">Entra em cena</h2>
+ <p class="eyebrow rv">Inscrição</p><h2 class="rv">${esc(D.inscTit)}</h2>
  <form onsubmit="return inscrever(event)">
   <div><label>O teu nome</label><input id="fNome" required placeholder="Nome completo"></div>
   <div><label>Telefone / WhatsApp</label><input id="fTel" required placeholder="+258 8X XXX XXXX"></div>
@@ -463,7 +464,7 @@ ${dept('aulas-dept',false,D.aulasEyebrow,D.aulasTit,D.aulasTxt,D.aulasImg,D.aula
   <p id="newsOk" style="display:none;color:var(--red2);margin-top:12px">Inscrição registada. Obrigado!</p>
  </div>
  <p class="follow">Segue-nos<br>Instagram · Facebook · TikTok · YouTube</p>
- <p class="addr">${esc(D.logo)} — Escola de Dança<br>${esc(D.morada)}<br>${esc(D.telefone)} · ${esc(D.email)}</p>
+ <p class="addr">${esc(D.logo)} — Escola de Dança<br>${esc(D.morada)} · ${esc(D.cidade)}<br>${esc(D.horario)}<br>${esc(D.telefone)} · ${esc(D.email)}</p>
  <div class="legal"><span>© ${new Date().getFullYear()} ${esc(D.logo)}. Todos os direitos reservados.</span>
  <a href="#inscricao">Contactos</a><a href="#pacotes">Preços</a><a href="#admin">Administração</a></div>
 </footer>`;
@@ -471,7 +472,7 @@ const links=[['#historia','Sobre'],['#palco','Palco'],['#formacao','Formação']
 document.getElementById('menu').innerHTML=`<button class="close" onclick="closeMenu()" aria-label="Fechar menu">✕</button>
 <nav>${links.map((l,i)=>`<a class="big" style="transition-delay:${.06+i*.06}s" href="${l[0]}" onclick="closeMenu()">${l[1]}</a>`).join('')}
 <div class="small"><a href="#espetaculos" onclick="closeMenu()">Espetáculos</a><a href="#programas" onclick="closeMenu()">Programas</a><a href="#galeria" onclick="closeMenu()">Galeria</a><a href="#pacotes" onclick="closeMenu()">Pacotes</a><a href="#admin" onclick="closeMenu()">Administração</a></div>
-<p class="contact">${esc(D.morada)}<br>${esc(D.telefone)}<br>${esc(D.email)}</p></nav>`;
+<p class="contact">${esc(D.morada)} · ${esc(D.cidade)}<br>${esc(D.horario)}<br>${esc(D.telefone)}<br>${esc(D.email)}</p></nav>`;
 document.getElementById('lightImg').src=IMG(D.hero[0]);
 startSlides();observe();startAuto();loadVids();
 }
@@ -519,7 +520,7 @@ function pickAula(i){const s=document.getElementById('fAula');if(s)s.selectedInd
 function pickPacote(i){selPacote=i;render();setTimeout(()=>document.getElementById('inscricao').scrollIntoView({behavior:'smooth'}),60)}
 function inscrever(e){e.preventDefault();
 const nome=fNome.value.trim(),tel=fTel.value.trim(),aula=fAula.value,p=D.pacotes[+fPacote.value],data=fData.value;
-D.inscricoes.push({nome,tel,aula,pacote:p.nome,preco:p.preco,data,quando:new Date().toLocaleString('pt-PT')});save();
+D.inscricoes.push({nome,tel,aula,pacote:p.nome,preco:p.preco,data,estado:'Nova',quando:new Date().toLocaleString('pt-PT')});if(!D.clientes.some(c=>c.tel===tel))D.clientes.push({nome,tel});save();
 const total=p.preco+D.taxa,box=document.getElementById('okBox');box.style.display='block';
 box.innerHTML=`<b>Inscrição recebida, ${esc(nome.split(' ')[0])}!</b><br>${esc(aula)} · pacote ${esc(p.nome)}<br>Total a pagar na escola: <b>${mt(total)}</b> (${mt(p.preco)} + taxa ${mt(D.taxa)}).<br>
 <a style="color:var(--red2);font-weight:700" target="_blank" href="https://wa.me/${D.whats}?text=${encodeURIComponent('Olá! Sou '+nome+'. Quero inscrever-me em '+aula+' (pacote '+p.nome+', '+mt(total)+').')}">Confirmar já no WhatsApp →</a>`;
@@ -555,11 +556,13 @@ document.getElementById('admin').innerHTML=`<button class="add" onclick="locatio
 document.getElementById('admin').innerHTML=`<button class="add" onclick="location.hash=''">← Voltar ao site</button>
 <button class="add" style="margin-left:8px" onclick="sessionStorage.removeItem('ritmaAdm');renderAdmin()">Sair</button>
 <h2 style="margin-top:18px">Administração ${esc(D.logo)}</h2>
-<p style="color:#e8e8e8;margin-top:8px">Edita tudo e guarda automaticamente. Imagens sempre por ficheiro.</p>
-<h3>Marca e hero</h3><div class="cardA"><div class="grid2">${F('Nome / logo (texto)',D.logo,'logo')}${F('Botão principal',D.cta1,'cta1')}${F('Botão secundário',D.cta2,'cta2')}${F('Senha do admin',D.adminPass||'admin123','adminPass')}</div>
+<p style="color:#e8e8e8;margin-top:8px">Edita tudo e guarda automaticamente neste aparelho (localStorage) até ligar a base de dados do comprador. Pagamento online fica para depois. Imagens e vídeos sempre por ficheiro.</p>
+<h3>Marca e hero</h3><div class="cardA"><div class="grid2">${F('Nome / logo (texto)',D.logo,'logo')}${F('Etiqueta do hero',D.heroKicker,'heroKicker')}${F('Botão principal',D.cta1,'cta1')}${F('Link do botão principal',D.cta1Link,'cta1Link')}${F('Botão secundário',D.cta2,'cta2')}${F('Link do botão secundário',D.cta2Link,'cta2Link')}${F('Senha do admin',D.adminPass||'admin123','adminPass')}</div>
 ${TA('Título do hero (usa <em>…</em> para vermelho)',D.heroTit,'heroTit')}
 <div><label>Logo por ficheiro</label>${D.logoImg?`<img class="thumb" src="${D.logoImg}">`:''}<input type="file" accept="image/*" onchange="imgP('logoImg',this)"></div>
 <div class="grid2">${D.hero.map((h,i)=>IMGF('Foto do hero '+(i+1),h,'hero.'+i)).join('')}</div></div>
+<h3>Categorias</h3><div class="cardA">${D.categorias.map((c,i)=>`<div style="display:flex;gap:8px;margin:8px 0"><input value="${esc(c)}" onchange="renomearCatR(${i},this.value)" style="margin:0;flex:1;min-width:0"><button class="del" onclick="apagarCatR(${i})">Apagar</button></div>`).join('')}<div style="display:flex;gap:8px;margin-top:12px"><input id="catNovaR" placeholder="Nova categoria" style="margin:0;flex:1;min-width:0"><button class="add" onclick="addCatR()">+ Categoria</button></div></div>
+<h3>Títulos das secções</h3><div class="cardA"><div class="grid2">${F('Espetáculos',D.espTit,'espTit')}${F('Programas',D.progTit,'progTit')}${F('Aulas',D.aulasSecTit,'aulasSecTit')}${F('Galeria/vídeos',D.galTit,'galTit')}${F('Pacotes',D.packTit,'packTit')}${F('Inscrição',D.inscTit,'inscTit')}</div></div>
 <h3>Banners e departamentos</h3><div class="cardA">
 ${F('História — etiqueta',D.histEyebrow,'histEyebrow')}${TA('História — texto',D.histTxt,'histTxt')}${IMGF('História — foto',D.histImg,'histImg')}${F('História — botão',D.histBtn,'histBtn')}
 ${IMGF('Palco — foto',D.palcoImg,'palcoImg')}${F('Palco — botão',D.palcoBtn,'palcoBtn')}
@@ -577,12 +580,12 @@ ${TA('Descrição',s.desc,'espetaculos.'+i+'.desc')}${IMGF('Foto',s.img,'espetac
 <button class="add" onclick="addItem('espetaculos',{nome:'Novo espetáculo',data:'01 JAN',hora:'19h00',local:'Palco principal',cidade:'Palco Ritma',tag:'Companhia Ritma',preco:500,img:'palco-1',desc:''})">+ Novo espetáculo</button>
 <h3>Programas</h3>
 ${D.programas.map((p,i)=>`<div class="cardA">${F('Nome',p.nome,'programas.'+i+'.nome')}${F('Etiqueta',p.tag,'programas.'+i+'.tag')}
-${TA('Descrição',p.desc,'programas.'+i+'.desc')}${IMGF('Foto',p.img,'programas.'+i+'.img')}
+<div><label>Categoria</label><select onchange="setP('programas.${i}.cat',this.value)"><option value="">(sem categoria)</option>${D.categorias.map(c=>`<option${c===p.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div>${TA('Descrição',p.desc,'programas.'+i+'.desc')}${IMGF('Foto',p.img,'programas.'+i+'.img')}
 <button class="del" onclick="delItem('programas',${i})">Apagar programa</button></div>`).join('')}
 <button class="add" onclick="addItem('programas',{nome:'Novo programa',tag:'Ritma',img:'forma-2',desc:''})">+ Novo programa</button>
 <h3>Aulas</h3>
 ${D.aulas.map((x,i)=>`<div class="cardA"><div class="grid2">${F('Nome',x.nome,'aulas.'+i+'.nome')}${F('Preço MT/mês',x.preco,'aulas.'+i+'.preco','number')}${F('Horário',x.horario,'aulas.'+i+'.horario')}${F('Nível',x.nivel,'aulas.'+i+'.nivel')}</div>
-${TA('Descrição',x.desc,'aulas.'+i+'.desc')}${IMGF('Foto',x.img,'aulas.'+i+'.img')}
+<div><label>Categoria</label><select onchange="setP('aulas.${i}.cat',this.value)"><option value="">(sem categoria)</option>${D.categorias.map(c=>`<option${c===x.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div>${TA('Descrição',x.desc,'aulas.'+i+'.desc')}${IMGF('Foto',x.img,'aulas.'+i+'.img')}
 <button class="del" onclick="delItem('aulas',${i})">Apagar aula</button></div>`).join('')}
 <button class="add" onclick="addItem('aulas',{nome:'Nova aula',horario:'Seg — 18h00',nivel:'Todos os níveis',preco:2000,img:'aula-contemp',desc:''})">+ Nova aula</button>
 <h3>Pacotes e taxa</h3>
@@ -596,11 +599,12 @@ ${D.videos.map((v,i)=>`<div><p style="margin:4px 0">Vídeo ${i+1}</p><input type
 <h3>Galeria</h3><div class="cardA"><div class="grid2">
 ${D.galeria.map((g,i)=>`<div><img class="thumb" src="${IMG(g)}"><input type="file" accept="image/*" onchange="imgP('galeria.${i}',this)"><button class="del" onclick="delItem('galeria',${i})">Apagar</button></div>`).join('')}
 </div><label>Adicionar foto (ficheiro)</label><input type="file" accept="image/*" onchange="fileTo(this,u=>{D.galeria.push(u);save();render();renderAdmin()})"></div>
-<h3>Contactos</h3><div class="cardA"><div class="grid2">${F('WhatsApp (só números)',D.whats,'whats')}${F('Telefone',D.telefone,'telefone')}${F('Email',D.email,'email')}${F('Morada',D.morada,'morada')}</div></div>
+<h3>Contactos</h3><div class="cardA"><div class="grid2">${F('WhatsApp (só números)',D.whats,'whats')}${F('Telefone',D.telefone,'telefone')}${F('Email',D.email,'email')}${F('Morada',D.morada,'morada')}${F('Cidade',D.cidade,'cidade')}${F('Horário',D.horario,'horario')}</div></div>
 <h3>Inscrições e alunos (${D.inscricoes.length})</h3><div class="cardA">
 ${D.inscricoes.length?`<table><tr><th>Nome</th><th>Contacto</th><th>Aula / Pacote</th><th>Quando</th><th></th></tr>
 ${D.inscricoes.map((x,i)=>`<tr><td><b>${esc(x.nome)}</b></td><td>${esc(x.tel)}</td><td>${esc(x.aula)} · ${esc(x.pacote)} · ${mt(x.preco)}</td><td>${esc(x.quando)}</td>
-<td><button class="del" onclick="delItem('inscricoes',${i})">Apagar</button></td></tr>`).join('')}</table>`:'<p>Ainda sem inscrições.</p>'}</div>
+<td><select onchange="setP('inscricoes.${i}.estado',this.value)">${['Nova','Confirmada','Paga','Cancelada'].map(s=>`<option${s===(x.estado||'Nova')?' selected':''}>${s}</option>`).join('')}</select> <button class="del" onclick="delItem('inscricoes',${i})">Apagar</button></td></tr>`).join('')}</table>`:'<p>Ainda sem inscrições.</p>'}</div>
+<h3>Clientes (${D.clientes.length})</h3><div class="cardA"><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cliNomeR" placeholder="Nome" style="margin:0;flex:1;min-width:120px"><input id="cliTelR" placeholder="Telemóvel" style="margin:0;flex:1;min-width:120px"><button class="add" onclick="addClienteR()">+ Cliente</button></div>${D.clientes.length?D.clientes.map((c,i)=>`<p style="margin:8px 0"><b>${esc(c.nome)}</b> · ${esc(c.tel)} <button class="del" onclick="delItem('clientes',${i})">Apagar</button></p>`).join(''):'<p>Sem clientes ainda.</p>'}</div>
 <h3>Newsletter (${D.newsletter.length})</h3><div class="cardA">
 ${D.newsletter.length?D.newsletter.map((x,i)=>`<p style="margin:8px 0">${esc(x.email)} · ${esc(x.quando)} <button class="del" onclick="delItem('newsletter',${i})">Apagar</button></p>`).join(''):'<p>Ainda sem emails.</p>'}</div>
 <h3>Chat dos visitantes</h3><div class="cardA">
@@ -610,6 +614,10 @@ ${D.chat.map(m=>`<p style="margin:8px 0"><b>${m.de=='eu'?'Visitante':'Escola'}:<
 <button class="save" onclick="save();alert('Guardado! O site já está atualizado.')">Guardar tudo</button>
 <button class="del" style="margin-left:10px" onclick="if(confirm('Repor o site original?')){localStorage.removeItem('ritma4');location.reload()}">Repor original</button>`;
 }
+function renomearCatR(i,v){const old=D.categorias[i],nv=v.trim();if(!nv||nv===old)return;D.categorias[i]=nv;D.aulas.forEach(a=>{if(a.cat===old)a.cat=nv});D.programas.forEach(p=>{if(p.cat===old)p.cat=nv});save();render();renderAdmin()}
+function apagarCatR(i){if(D.categorias.length<2){alert('Tem de ficar pelo menos uma categoria.');return}const old=D.categorias[i];if(!confirm('Apagar a categoria '+old+'?'))return;D.categorias.splice(i,1);D.aulas.forEach(a=>{if(a.cat===old)a.cat=D.categorias[0]});D.programas.forEach(p=>{if(p.cat===old)p.cat=D.categorias[0]});save();render();renderAdmin()}
+function addCatR(){const v=document.getElementById('catNovaR').value.trim();if(!v||D.categorias.includes(v))return;D.categorias.push(v);save();renderAdmin()}
+function addClienteR(){const n=document.getElementById('cliNomeR').value.trim(),tel=document.getElementById('cliTelR').value.trim();if(!n)return;D.clientes.push({nome:n,tel});save();renderAdmin()}
 function admReply(){const v=document.getElementById('admChat').value.trim();if(!v)return;D.chat.push({de:'escola',txt:v});save();render();renderAdmin()}
 function route(){const adm=location.hash=='#admin';
 document.getElementById('admin').classList.toggle('open',adm);
