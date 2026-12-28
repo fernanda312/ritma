@@ -259,9 +259,32 @@ h1,h2,h3,.dept h2,.cardsSec h2,.pack h2,.insc h2,.hero h1,.sheet h3{text-transfo
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="light" id="light" onclick="this.classList.remove('open')"><img id="lightImg" alt="Dança em movimento" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div>
 <div class="admin" id="admin"></div>
-<script src="a1.js"></script><script src="a2.js"></script><script src="a3.js"></script><script src="a4.js"></script><script src="a5.js"></script><script src="a6.js"></script><script src="a9.js"></script>
+<script src="hero.js" fetchpriority="high"></script>
 <script>
 const IMG=n=>(window.__IMG&&window.__IMG[n])||(String(n).startsWith('data:')?n:'assets-v4/'+n+'.jpg');
+/* ===== carregamento progressivo: hero primeiro, restantes fotos depois do 1.º paint =====
+   Mesmas imagens/textos/ordem; imagens ainda não chegadas ficam com placeholder
+   transparente (sem pedido 404) e são preenchidas quando o seu ficheiro chega. */
+const PH='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+function hydrateImgs(){document.querySelectorAll('img').forEach(im=>{let k=im.dataset.img;
+if(!k){const m=(im.getAttribute('src')||'').match(/assets-v4\/(.+)\.jpg$/);if(m)k=m[1];else return}
+const src=window.__IMG&&window.__IMG[k];
+if(src){if(im.getAttribute('src')!==src)im.src=src;delete im.dataset.img}
+else{im.dataset.img=k;if(im.getAttribute('src')!==PH)im.src=PH}})}
+const CHUNKS=['p1.js','p2.js','p3.js','p4.js','p5.js','p6.js','p7.js','p8.js','p9.js','p10.js','p11.js'];
+const chunkQueue=[...CHUNKS];const chunkPrio=new Set();
+function boostChunk(f){if(chunkQueue.includes(f))chunkPrio.add(f)}
+function loadNextChunk(){let i=chunkQueue.findIndex(f=>chunkPrio.has(f));if(i<0)i=0;
+const f=chunkQueue.splice(i,1)[0];if(!f)return;chunkPrio.delete(f);
+const sc=document.createElement('script');sc.src=f;
+sc.onload=sc.onerror=()=>{hydrateImgs();setTimeout(loadNextChunk,0)};
+document.head.appendChild(sc)}
+let chunkIO=null;
+function observeChunks(){if(chunkIO)chunkIO.disconnect();
+const map={topo:'p1.js',historia:'p1.js',palco:'p2.js',espetaculos:'p2.js',formacao:'p3.js',comunidade:'p3.js','aulas-dept':'p4.js',repertorio:'p4.js',apoio:'p4.js',programas:'p5.js',aulas:'p6.js',galeria:'p9.js',pacotes:'p11.js',inscricao:'p11.js'};
+chunkIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&map[e.target.id])boostChunk(map[e.target.id])}),{rootMargin:'800px 0px'});
+Object.keys(map).forEach(id=>{const el=document.getElementById(id);if(el)chunkIO.observe(el)})}
+function scheduleChunks(){requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(loadNextChunk,50)))}
 const DEF={
 logo:'RITMA',adminPass:'admin123',logoImg:'',heroKicker:'Escola de dança',heroTit:'A dança é <em>para todos.</em>',cta1:'Inscrever-me',cta1Link:'#inscricao',cta2:'Ver aulas',cta2Link:'#aulas',categorias:['Crianças','Jovens','Adultos','Comunidade','Online'],cidade:'Moçambique',horario:'Seg–Sáb · 07:00–20:00',clientes:[],espTit:'Próximos espetáculos',progTit:'Programas',aulasSecTit:'Escolhe a tua aula',galTit:'Em movimento',packTit:'Preços claros',inscTit:'Entra em cena',
 hero:['hero-1','hero-2','hero-3'],
@@ -474,17 +497,23 @@ document.getElementById('menu').innerHTML=`<button class="close" onclick="closeM
 <div class="small"><a href="#espetaculos" onclick="closeMenu()">Espetáculos</a><a href="#programas" onclick="closeMenu()">Programas</a><a href="#galeria" onclick="closeMenu()">Galeria</a><a href="#pacotes" onclick="closeMenu()">Pacotes</a><a href="#admin" onclick="closeMenu()">Administração</a></div>
 <p class="contact">${esc(D.morada)} · ${esc(D.cidade)}<br>${esc(D.horario)}<br>${esc(D.telefone)}<br>${esc(D.email)}</p></nav>`;
 document.getElementById('lightImg').src=IMG(D.hero[0]);
+hydrateImgs();observeChunks();
 startSlides();observe();startAuto();loadVids();
 }
 function loadVids(){const sec=document.getElementById('galeria');if(!sec)return;
  const fill=()=>{document.querySelectorAll('.mvVid').forEach(v=>{if(v.dataset.done)return;const src=(window.__VID&&window.__VID[v.dataset.v])||(String(v.dataset.v).startsWith('data:')?v.dataset.v:'');if(src){v.src=src;v.dataset.done=1;v.play().catch(()=>{})}})};
- if(window.__VID){fill();return}
- const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();let n=0;['a7.js?v=7','a8.js?v=7'].forEach(f=>{const sc=document.createElement('script');sc.src=f;sc.onload=()=>{if(++n==2)fill()};document.head.appendChild(sc)})}},{rootMargin:'600px 0px'});io.observe(sec)}
+ if(window.__VID&&window.__VID.mv5){fill();return}
+ const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();
+  const files=['a7.js?v=7','a8.js?v=7'];const next=()=>{const f=files.shift();if(!f)return;
+   const sc=document.createElement('script');sc.src=f;sc.onload=()=>{fill();next()};sc.onerror=next;document.head.appendChild(sc)};next()}},{rootMargin:'600px 0px'});io.observe(sec)}
 function startSlides(){clearInterval(slideTimer);
 slideTimer=setInterval(()=>moveSlide(1,true),4600)}
-function goSlide(i){const s=document.querySelectorAll('.slide');if(!s.length)return;s[slide].classList.remove('on');slide=i;s[slide].classList.add('on');document.querySelectorAll('.dots button').forEach((d,j)=>d.classList.toggle('on',j==slide));startSlides()}
+function slideReady(i){const s=document.querySelectorAll('.slide')[i];const im=s&&s.querySelector('img');return !!im&&!im.dataset.img}
+function goSlide(i){const s=document.querySelectorAll('.slide');if(!s.length||!slideReady(i))return;s[slide].classList.remove('on');slide=i;s[slide].classList.add('on');document.querySelectorAll('.dots button').forEach((d,j)=>d.classList.toggle('on',j==slide));startSlides()}
 function moveSlide(d,auto){const s=document.querySelectorAll('.slide');if(!s.length)return;
-s[slide].classList.remove('on');slide=(slide+d+s.length)%s.length;s[slide].classList.add('on');
+const nxt=(slide+d+s.length)%s.length;
+if(auto&&!slideReady(nxt)){const p=document.getElementById('prog');if(p){p.classList.remove('run');void p.offsetWidth;p.classList.add('run')}return}
+s[slide].classList.remove('on');slide=nxt;s[slide].classList.add('on');
 document.querySelectorAll('.dots button').forEach((d,i)=>d.classList.toggle('on',i==slide));const p=document.getElementById('prog');if(p){p.classList.remove('run');void p.offsetWidth;p.classList.add('run')}
 if(!auto)startSlides()}
 let autoRails=[];
@@ -496,10 +525,10 @@ function openMenu(){document.getElementById('menu').classList.add('open')}
 function closeMenu(){document.getElementById('menu').classList.remove('open')}
 function setRepTit(i){repTit=i;const y=scrollY;render();scrollTo(0,y)}
 function setRep(i){repTab=i;repTit=0;render();document.getElementById('repertorio').scrollIntoView()}
-function light(g){document.getElementById('lightImg').src=IMG(g);document.getElementById('light').classList.add('open')}
+function light(g){const im=document.getElementById('lightImg');delete im.dataset.img;im.src=IMG(g);hydrateImgs();document.getElementById('light').classList.add('open')}
 function lightKey(k){light(D[k])}
 function lightGal(i){light(D.galeria[i])}
-function sheet(html){document.getElementById('sheet').innerHTML=html;document.getElementById('modal').classList.add('open')}
+function sheet(html){document.getElementById('sheet').innerHTML=html;hydrateImgs();document.getElementById('modal').classList.add('open')}
 function openShow(i){const s=D.espetaculos[i];
 sheet(`<button class="x" onclick="closeModal()">✕</button><figure><img src="${IMG(s.img)}" alt="${esc(s.nome)}"></figure>
 <div class="bd"><p class="meta">${esc(s.data)} · ${esc(s.hora)} · ${esc(s.local)}</p><h3>${esc(s.nome)}</h3>
@@ -531,7 +560,7 @@ function sendChat(){const v=chatIn.value.trim();if(!v)return;D.chat.push({de:'eu
 msgs.innerHTML+=`<div class="msg me">${esc(v)}</div>`;msgs.scrollTop=msgs.scrollHeight;
 setTimeout(()=>{const r='Obrigado pela mensagem! Respondemos em breve. Para inscrição rápida, usa o formulário acima ou o WhatsApp '+D.telefone+'.';
 D.chat.push({de:'escola',txt:r});save();msgs.innerHTML+=`<div class="msg">${esc(r)}</div>`;msgs.scrollTop=msgs.scrollHeight},900)}
-render();
+render();scheduleChunks();
 </script>
 <script>
 /* ===== ADMIN completo (ficheiro, nunca link) ===== */
@@ -613,6 +642,7 @@ ${D.chat.map(m=>`<p style="margin:8px 0"><b>${m.de=='eu'?'Visitante':'Escola'}:<
 <button class="add" onclick="admReply()">Responder</button></div></div>
 <button class="save" onclick="save();alert('Guardado! O site já está atualizado.')">Guardar tudo</button>
 <button class="del" style="margin-left:10px" onclick="if(confirm('Repor o site original?')){localStorage.removeItem('ritma4');location.reload()}">Repor original</button>`;
+hydrateImgs();
 }
 function renomearCatR(i,v){const old=D.categorias[i],nv=v.trim();if(!nv||nv===old)return;D.categorias[i]=nv;D.aulas.forEach(a=>{if(a.cat===old)a.cat=nv});D.programas.forEach(p=>{if(p.cat===old)p.cat=nv});save();render();renderAdmin()}
 function apagarCatR(i){if(D.categorias.length<2){alert('Tem de ficar pelo menos uma categoria.');return}const old=D.categorias[i];if(!confirm('Apagar a categoria '+old+'?'))return;D.categorias.splice(i,1);D.aulas.forEach(a=>{if(a.cat===old)a.cat=D.categorias[0]});D.programas.forEach(p=>{if(p.cat===old)p.cat=D.categorias[0]});save();render();renderAdmin()}
